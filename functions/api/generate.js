@@ -1,17 +1,15 @@
 
+
 export async function onRequestPost(context) {
   try {
     const { request, env } = context;
-
     const data = await request.json();
 
-    const {
-      title,
-      genre,
-      setting,
-      character,
-      idea
-    } = data;
+    const title = String(data.title || "").trim();
+    const genre = String(data.genre || "Drama").trim();
+    const setting = String(data.setting || "").trim();
+    const character = String(data.character || "").trim();
+    const idea = String(data.idea || "").trim();
 
     if (!title || !idea) {
       return Response.json(
@@ -28,32 +26,102 @@ export async function onRequestPost(context) {
     }
 
     const prompt = `
-You are a professional creative storyteller.
+You are an award-winning professional storyteller,
+screenwriter and creative writing expert.
 
-Write an engaging, original and detailed story.
+Your task is to write a complete, original,
+high-quality story suitable for a film or animation.
 
-Story title: ${title}
+STORY DETAILS
+
+Title: ${title}
 Genre: ${genre}
-Setting: ${setting}
-Main character: ${character}
+Setting: ${setting || "A realistic fictional setting"}
+Main character: ${character || "Create a suitable protagonist"}
 Story idea: ${idea}
 
-Requirements:
-1. Create an interesting beginning.
-2. Develop the characters and storyline.
-3. Include suspense and unexpected twists.
-4. Divide the story into five meaningful chapters.
-5. Give the story a satisfying ending.
-6. Use natural, engaging language.
-7. Avoid repetitive descriptions.
-8. Make the story suitable for animation and narration.
+IMPORTANT STORY REQUIREMENTS
+
+1. Write EXACTLY FIVE complete chapters.
+
+2. Each chapter should contain approximately
+250 to 350 words.
+
+3. Give every chapter a creative and meaningful title.
+
+4. Create an exciting opening that immediately
+captures the reader's attention.
+
+5. Develop believable characters with distinct
+personalities, motivations and emotions.
+
+6. Include natural conversations and realistic
+dialogue between characters.
+
+7. Build suspense, conflict and emotional tension
+gradually throughout the story.
+
+8. Include unexpected but believable plot twists.
+
+9. Make every chapter connect naturally to the
+previous chapter.
+
+10. Avoid repeating character descriptions,
+sentences, events or unnecessary information.
+
+11. Use vivid descriptions of locations,
+actions, facial expressions and emotions.
+
+12. Respect the selected cultural setting.
+When the setting is in Nigeria, use appropriate
+local names, expressions, environments and
+cultural details naturally.
+
+13. Make the story entertaining and suitable
+for adaptation into animated scenes.
+
+14. The fifth chapter MUST provide a complete,
+satisfying and memorable ending.
+
+STRICT OUTPUT FORMAT
+
+STORY TITLE
+
+Brief story introduction.
+
+CHAPTER ONE: [Creative Chapter Title]
+
+[Complete detailed chapter]
+
+CHAPTER TWO: [Creative Chapter Title]
+
+[Complete detailed chapter]
+
+CHAPTER THREE: [Creative Chapter Title]
+
+[Complete detailed chapter]
+
+CHAPTER FOUR: [Creative Chapter Title]
+
+[Complete detailed chapter]
+
+CHAPTER FIVE: [Creative Chapter Title]
+
+[Complete detailed chapter and final resolution]
+
+FINAL ENDING
+
+Do not stop after three chapters.
+Do not summarize the remaining chapters.
+Do not replace chapters with short paragraphs.
+Do not finish the story before Chapter Five.
 
 Return only the complete story.
 `;
 
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
-      env.GEMINI_API_KEY,
+      encodeURIComponent(env.GEMINI_API_KEY),
       {
         method: "POST",
         headers: {
@@ -62,7 +130,12 @@ Return only the complete story.
         body: JSON.stringify({
           contents: [{
             parts: [{ text: prompt }]
-          }]
+          }],
+          generationConfig: {
+            temperature: 0.85,
+            topP: 0.95,
+            maxOutputTokens: 8192
+          }
         })
       }
     );
@@ -71,14 +144,15 @@ Return only the complete story.
 
     if (!response.ok) {
       return Response.json(
-        { error: result.error?.message || "Gemini request failed." },
+        { error: "Story generation failed. Please try again." },
         { status: response.status }
       );
     }
 
     const story = result.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
-      .join("\n");
+      .join("\n")
+      .trim();
 
     if (!story) {
       return Response.json(
@@ -91,7 +165,9 @@ Return only the complete story.
 
   } catch (error) {
     return Response.json(
-      { error: "Something went wrong while generating your story." },
+      {
+        error: "Something went wrong while generating your story."
+      },
       { status: 500 }
     );
   }
