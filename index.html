@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoryCraft AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101323;
+  color: #fff;
+}
+header {
+  padding: 24px 18px;
+  text-align: center;
+  background: #191d35;
+  border-bottom: 1px solid #343957;
+}
+header h1 { margin: 0 0 8px; color: #bba5ff; }
+header p { margin: 0; color: #c2c5d6; }
+main {
+  width: min(92%, 650px);
+  margin: 28px auto;
+}
+.panel {
+  background: #1b2038;
+  padding: 22px;
+  border: 1px solid #343957;
+  border-radius: 16px;
+}
+label {
+  display: block;
+  margin: 18px 0 8px;
+  font-weight: bold;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #444b6d;
+  background: #11162a;
+  color: white;
+  font-size: 16px;
+}
+textarea { min-height: 100px; resize: vertical; }
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #9575ed;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:active { opacity: .8; }
+#result {
+  display: none;
+  margin-top: 24px;
+  padding: 20px;
+  background: #252b49;
+  border-radius: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #aeb3c8;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✦ StoryCraft AI</h1>
+  <p>Turn your imagination into stories.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Create your next story</h2>
+    <p>Give us an idea and start building your story.</p>
+
+    <label for="title">Story title or idea</label>
+    <input id="title" placeholder="e.g. The Mysterious Village">
+
+    <label for="genre">Story genre</label>
+    <select id="genre">
+      <option>Mystery</option>
+      <option>Adventure</option>
+      <option>Fantasy</option>
+      <option>Comedy</option>
+      <option>Drama</option>
+      <option>Suspense</option>
+    </select>
+
+    <label for="setting">Story setting</label>
+    <input id="setting" placeholder="e.g. A traditional Nigerian village">
+
+    <label for="character">Main character</label>
+    <input id="character" placeholder="e.g. Tobi, a curious young boy">
+
+    <label for="idea">Describe your story idea</label>
+    <textarea id="idea" placeholder="What happens in your story?"></textarea>
+
+    <button onclick="generateStory()">Generate my story ✨</button>
+
+    <div id="result"></div>
+    <button id="copyBtn" onclick="copyStory()" style="display:none">
+      Copy my story
+    </button>
+  </section>
+</main>
+
+<footer>
+  StoryCraft AI · An open-source creative storytelling project
+</footer>
+
+<script>
+function generateStory() {
+  const title = document.getElementById("title").value.trim();
+  const genre = document.getElementById("genre").value;
+  const setting = document.getElementById("setting").value.trim();
+  const character = document.getElementById("character").value.trim();
+  const idea = document.getElementById("idea").value.trim();
+
+  if (!title || !character || !idea) {
+    alert("Please enter a story title, main character and story idea.");
+    return;
+  }
+
+  const story = `${title}
+
+Genre: ${genre}
+Setting: ${setting || "An unknown place"}
+Main character: ${character}
+
+CHAPTER ONE: THE BEGINNING
+
+In ${setting || "a mysterious place"}, ${character} was about to experience something unforgettable.
+
+${idea}
+
+Everything seemed ordinary at first, but something unusual was about to change everything.
+
+CHAPTER TWO: THE MYSTERY
+
+As the story unfolded, ${character} began to realise that the situation was more complicated than expected. Questions arose, unexpected challenges appeared, and every decision brought new consequences.
+
+CHAPTER THREE: THE TURNING POINT
+
+With courage and determination, ${character} faced the challenge. The truth slowly began to emerge, revealing a new side to the story.
+
+THE END
+
+Story created with StoryCraft AI.`;
+
+  const result = document.getElementById("result");
+  result.textContent = story;
+  result.style.display = "block";
+  document.getElementById("copyBtn").style.display = "block";
+}
+
+function copyStory() {
+  const story = document.getElementById("result").textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(story)
+      .then(() => alert("Story copied!"))
+      .catch(() => alert("Please select and copy the story manually."));
+  } else {
+    alert("Please select and copy the story manually.");
+  }
+}
+</script>
+
+</body>
+</html>
